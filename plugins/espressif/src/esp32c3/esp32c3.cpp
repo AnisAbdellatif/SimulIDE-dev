@@ -14,6 +14,7 @@
 #include "esp32c3spi.h"
 #include "esp32c3led.h"
 #include "esp32c3adc.h"
+#include "esp32rmt.h"
 #include "esp32twi.h"
 #include "esp32usart.h"
 #include "itemlibrary.h"
@@ -72,6 +73,9 @@ Esp32C3::Esp32C3( QString type, QString id, QString device )
     m_leds = new Esp32C3Led( this, id+"-LEDC", &m_apbFreq,
                              0x00019000, 0x000190FF );
     m_leds->setDummy( dummyP );
+
+    m_rmt = new Esp32Rmt( this, id+"-RMT", 2, 0x00016000, 0x00016FFF );
+    m_rmt->setDummy( dummyP );
 
     // APB_SARADC at 0x60040000 (IO offset 0x40000). Must be created before the
     // dummy module below, which covers the whole IO window.
@@ -213,6 +217,11 @@ void Esp32C3::createMatrix()
     for( int channel=0; channel<6; ++channel )
         m_gpio->m_matrixOut[45+channel] = { m_leds, m_leds->getPinPtr( channel ),
                                            "L"+QString::number(channel) };
+
+    // ESP32-C3 RMT transmit signals: RMT_SIG_OUT0-1
+    for( int channel=0; channel<2; ++channel )
+        m_gpio->m_matrixOut[51+channel] = { m_rmt, m_rmt->getPinPtr( channel ),
+                                           "Rm"+QString::number(channel) };
 
     //for( int func : { 6, 9 } )
     //{

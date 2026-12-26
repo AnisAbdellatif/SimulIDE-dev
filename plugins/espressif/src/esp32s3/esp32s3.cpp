@@ -14,6 +14,7 @@
 #include "esp32s3led.h"
 #include "esp32s3spi.h"
 #include "esp32s3adc.h"
+#include "esp32rmt.h"
 #include "esp32twi.h"
 #include "esp32usart.h"
 #include "itemlibrary.h"
@@ -57,6 +58,9 @@ Esp32S3::Esp32S3( QString type, QString id, QString device )
 
     Esp32Pin* dummyPin = m_gpio->m_dummyPin;
     m_leds->setDummy( dummyPin );
+
+    m_rmt = new Esp32Rmt( this, id+"-RMT", 4, 0x00016000, 0x00016FFF );
+    m_rmt->setDummy( dummyPin );
 
     m_i2cN = 2;
     m_i2cs.resize( m_i2cN );
@@ -240,4 +244,9 @@ void Esp32S3::createMatrix()
     for( int channel=0; channel<8; ++channel )
         m_gpio->m_matrixOut[73+channel] = { m_leds, m_leds->getPinPtr(channel),
                                            "L"+QString::number(channel) };
+
+    // ESP32-S3 RMT transmit signals: RMT_SIG_OUT0-3
+    for( int channel=0; channel<4; ++channel )
+        m_gpio->m_matrixOut[81+channel] = { m_rmt, m_rmt->getPinPtr( channel ),
+                                           "Rm"+QString::number(channel) };
 }

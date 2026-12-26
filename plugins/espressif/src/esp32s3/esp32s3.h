@@ -10,6 +10,7 @@
 class Esp32S3Gpio;
 class Esp32S3IoMux;
 class Esp32S3Led;
+class Esp32Rmt;
 class EspS3Adc;
 
 class Esp32S3 : public QemuDevice
@@ -35,5 +36,6 @@ class Esp32S3 : public QemuDevice
         Esp32S3Gpio* m_gpio;
         Esp32S3IoMux* m_iomux;
         Esp32S3Led* m_leds;
+        Esp32Rmt* m_rmt;
         EspS3Adc* m_adc;
 };

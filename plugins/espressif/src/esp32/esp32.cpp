@@ -18,6 +18,7 @@
 #include "esp32spi.h"
 #include "esp32usart.h"
 #include "esp32led.h"
+#include "esp32rmt.h"
 #include "esp32adc.h"
 #include "esp32pin.h"
 #include "utils.h"
@@ -76,6 +77,9 @@ Esp32::Esp32( QString type, QString id, QString device )
 
     m_leds = new Esp32Led( this, id+"Leds", 0, &m_apbFreq, 0x00059000, 0x00059FFF );
     m_leds->setDummy( dummyP );
+
+    m_rmt = new Esp32Rmt( this, id+"-RMT", 8, 0x00056000, 0x00056FFF );
+    m_rmt->setDummy( dummyP );
 
     m_adc = new EspAdc( this, id+"-SENS", 0, &m_apbFreq, 0x00048800, 0x00048BFF );
 
@@ -610,14 +614,14 @@ void Esp32::createMatrix()
     m_gpio->m_matrixOut[84] = { m_leds, m_leds->getPinPtr( 13 )     , "Ll5" }; // ledc_ls_sig_out5
     m_gpio->m_matrixOut[85] = { m_leds, m_leds->getPinPtr( 14 )     , "Ll6" }; // ledc_ls_sig_out6
     m_gpio->m_matrixOut[86] = { m_leds, m_leds->getPinPtr( 15 )     , "Ll7" }; // ledc_ls_sig_out7
-    m_gpio->m_matrixOut[87] = { nullptr, nullptr                    , "Rmt0" }; // rmt_sig_out0
-    m_gpio->m_matrixOut[88] = { nullptr, nullptr                    , "Rmt1" }; // rmt_sig_out1
-    m_gpio->m_matrixOut[89] = { nullptr, nullptr                    , "Rmt2" }; // rmt_sig_out2
-    m_gpio->m_matrixOut[90] = { nullptr, nullptr                    , "Rmt3" }; // rmt_sig_out3
-    m_gpio->m_matrixOut[91] = { nullptr, nullptr                    , "Rmt4" }; // rmt_sig_out4
-    m_gpio->m_matrixOut[92] = { nullptr, nullptr                    , "Rmt5" }; // rmt_sig_out5
-    m_gpio->m_matrixOut[93] = { nullptr, nullptr                    , "Rmt6" }; // rmt_sig_out6
-    m_gpio->m_matrixOut[94] = { nullptr, nullptr                    , "Rmt7" }; // rmt_sig_out7
+    m_gpio->m_matrixOut[87] = { m_rmt, m_rmt->getPinPtr( 0 )        , "Rm0" }; // RMT_SIG_OUT0
+    m_gpio->m_matrixOut[88] = { m_rmt, m_rmt->getPinPtr( 1 )        , "Rm1" }; // RMT_SIG_OUT1
+    m_gpio->m_matrixOut[89] = { m_rmt, m_rmt->getPinPtr( 2 )        , "Rm2" }; // RMT_SIG_OUT2
+    m_gpio->m_matrixOut[90] = { m_rmt, m_rmt->getPinPtr( 3 )        , "Rm3" }; // RMT_SIG_OUT3
+    m_gpio->m_matrixOut[91] = { m_rmt, m_rmt->getPinPtr( 4 )        , "Rm4" }; // RMT_SIG_OUT4
+    m_gpio->m_matrixOut[92] = { m_rmt, m_rmt->getPinPtr( 5 )        , "Rm5" }; // RMT_SIG_OUT5
+    m_gpio->m_matrixOut[93] = { m_rmt, m_rmt->getPinPtr( 6 )        , "Rm6" }; // RMT_SIG_OUT6
+    m_gpio->m_matrixOut[94] = { m_rmt, m_rmt->getPinPtr( 7 )        , "Rm7" }; // RMT_SIG_OUT7
     m_gpio->m_matrixOut[95] = { m_i2cs[1], m_i2cs[1]->getSclPinPtr(), "Scl1"}; // I2CEXT1_SCL
     m_gpio->m_matrixOut[96] = { m_i2cs[1], m_i2cs[1]->getSdaPinPtr(), "Sda1"}; // I2CEXT1_SDA
 
