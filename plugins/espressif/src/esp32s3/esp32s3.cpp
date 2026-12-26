@@ -51,9 +51,9 @@ Esp32S3::Esp32S3( QString type, QString id, QString device )
 
     m_usartN = 3;
     m_usarts.resize( m_usartN );
-    m_usarts[0] = new Esp32Usart( this, id+"-UART0", 0, &m_apbFreq, 0x00000000, 0x00000FFF );
-    m_usarts[1] = new Esp32Usart( this, id+"-UART1", 1, &m_apbFreq, 0x00010000, 0x00010FFF );
-    m_usarts[2] = new Esp32Usart( this, id+"-UART2", 2, &m_apbFreq, 0x0002E000, 0x0002EFFF );
+    m_usarts[0] = new Esp32Usart( this, id+"-UART0", 0, &m_apbFreq, 0x00000000, 0x00000FFF, 27 );
+    m_usarts[1] = new Esp32Usart( this, id+"-UART1", 1, &m_apbFreq, 0x00010000, 0x00010FFF, 27 );
+    m_usarts[2] = new Esp32Usart( this, id+"-UART2", 2, &m_apbFreq, 0x0002E000, 0x0002EFFF, 27 );
 
     Esp32Pin* dummyPin = m_gpio->m_dummyPin;
     m_leds->setDummy( dummyPin );
