@@ -19,6 +19,7 @@
 #include "esp32usart.h"
 #include "esp32led.h"
 #include "esp32adc.h"
+#include "esp32pcnt.h"
 #include "esp32pin.h"
 #include "utils.h"
 #include "espressifassets.h"
@@ -78,6 +79,8 @@ Esp32::Esp32( QString type, QString id, QString device )
     m_leds->setDummy( dummyP );
 
     m_adc = new EspAdc( this, id+"-SENS", 0, &m_apbFreq, 0x00048800, 0x00048BFF );
+
+    m_gpio->setPcnt( new Esp32Pcnt( this, id+"-PCNT", false, 0x00057000, 0x00057FFF ) );
 
     m_dummyModule = new QemuModule( this, "UnMapped", 0, nullptr, 0, IOMEM_SIZE );
 

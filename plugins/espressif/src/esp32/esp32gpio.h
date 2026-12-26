@@ -9,6 +9,8 @@
 #include "qemumodule.h"
 #include "e-element.h"
 
+class Esp32Pcnt;
+
 class Esp32Gpio : public QemuModule, public eElement
 {
     friend class Esp32;
@@ -22,6 +24,8 @@ class Esp32Gpio : public QemuModule, public eElement
         uint32_t readPort( int in );
 
         uint32_t strapMode();
+
+        void setPcnt( Esp32Pcnt* pcnt ) { m_pcnt = pcnt; }
 
         void writeIoMuxReg( uint8_t pin, uint16_t value );
 
@@ -54,6 +58,7 @@ class Esp32Gpio : public QemuModule, public eElement
 
         Esp32Pin* m_espPad[Esp32GpioPadCount];
         Esp32Pin* m_dummyPin;
+        Esp32Pcnt* m_pcnt;
 
         uint16_t m_pinState;
 

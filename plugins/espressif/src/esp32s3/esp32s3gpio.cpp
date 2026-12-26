@@ -4,6 +4,7 @@
  ***( see copyright.txt file at root folder )*******************************/
 
 #include "esp32s3gpio.h"
+#include "esp32pcnt.h"
 
 #define U0RXD m_matrixIn[12]
 #define U0TXD m_matrixOut[12]
@@ -112,6 +113,8 @@ void Esp32S3Gpio::setGpioDir1( uint32_t newEnable )
 
 void Esp32S3Gpio::matrixInChangedS3( int func )
 {
+    if( m_pcnt && m_pcnt->setInput( func, m_eventValue, m_espPad, m_pinCount ) ) return;
+
     int pin = m_eventValue & 0x3F;
     if( pin >= m_pinCount || func < 0 || func >= 256 ) return;
 

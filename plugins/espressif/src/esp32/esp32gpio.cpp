@@ -6,6 +6,7 @@
 #include <QDebug>
 
 #include "esp32gpio.h"
+#include "esp32pcnt.h"
 
 Esp32Gpio::Esp32Gpio( QemuDevice* mcu, QString name, int n, uint32_t* clk, uint64_t memStart, uint64_t memEnd )
          : QemuModule( mcu, name, n, clk, memStart, memEnd )
@@ -18,6 +19,7 @@ Esp32Gpio::Esp32Gpio( QemuDevice* mcu, QString name, int n, uint32_t* clk, uint6
 
     for( int i=0; i<Esp32GpioPadCount; ++i ) m_espPad[i] = nullptr;
 
+    m_pcnt = nullptr;
     m_pinCount = 40;
 }
 Esp32Gpio::~Esp32Gpio(){}
@@ -88,6 +90,8 @@ void Esp32Gpio::writeRegister()
 
 void Esp32Gpio::matrixInChanged( int func )
 {
+    if( m_pcnt && m_pcnt->setInput( func, m_eventValue, m_espPad, m_pinCount ) ) return;
+
     int pin  = m_eventValue & 0x3F;
     if( pin >= 40 ) return;
 

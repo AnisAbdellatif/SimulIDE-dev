@@ -15,6 +15,7 @@
 #include "esp32s3spi.h"
 #include "esp32s3adc.h"
 #include "esp32twi.h"
+#include "esp32pcnt.h"
 #include "esp32usart.h"
 #include "itemlibrary.h"
 #include "utils.h"
@@ -72,6 +73,8 @@ Esp32S3::Esp32S3( QString type, QString id, QString device )
         spi->setPins( dummyPin, dummyPin, dummyPin, dummyPin );
 
     for( QemuUsart* usart : m_usarts ) usart->setPins( { dummyPin, dummyPin } );
+
+    m_gpio->setPcnt( new Esp32Pcnt( this, id+"-PCNT", true, 0x00017000, 0x000170FF ) );
 
     m_dummyModule = new QemuModule( this, "UnMapped", 0, nullptr, 0, IOMEM_SIZE-1 );
 
