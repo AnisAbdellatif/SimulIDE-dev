@@ -248,7 +248,7 @@ void IoPin::setPullup( double p ) // previous 1e5
 
     if     ( m_stateZ )           stampZ();
     else if( m_pinMode < output ) updtState();
-    update();
+    updatePull();
 }
 
 void IoPin::setPulldown( double p )
@@ -258,7 +258,13 @@ void IoPin::setPulldown( double p )
 
     if     ( m_stateZ )           stampZ();
     else if( m_pinMode < output ) updtState();
-    update();
+    updatePull();
+}
+
+void IoPin::updatePull() // Repaint. Mcus change pulls in the simulation thread, where QGraphicsItem::update() is not safe
+{
+    if( Simulator::self()->isRunning() ) Simulator::self()->addToUpdateList( this );
+    else                                 update();
 }
 
 void IoPin::setImpedance( double imp )

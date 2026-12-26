@@ -108,6 +108,7 @@ class MAINMODULE_EXPORT IoPin : public Pin, public eElement
             ePin::stampAdmitance( m_admit );
             ePin::stampCurrent( current );
         }
+        void updatePull();
         inline void stampAll();
         void stampZ();
         inline void stampVolt( double v) { ePin::stampCurrent( v*m_admit ); }

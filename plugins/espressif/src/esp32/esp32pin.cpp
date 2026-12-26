@@ -53,10 +53,15 @@ void Esp32Pin::initialize()
     IoPin::initialize();
 }
 
-void Esp32Pin::updateStep()
+void Esp32Pin::updateStep() // Runs in the GUI update loop (see Simulator::timerEvent)
 {
     IoPin::updateStep();
-    Pin::setLabelText( m_iomuxFuncs[m_iomuxIndex].label );
+
+    const funcPin& fp = m_iomuxFuncs[m_iomuxIndex];
+    Pin::setLabelText( fp.label );
+
+    bool active = fp.pinPointer || fp.label == m_pinLabel;
+    Pin::setLabelColor( active ? QColor( 255, 255, 100 ) : QColor( 100, 100, 100 ) );
     //Simulator::self()->remFromUpdateList( this );
 }
 
@@ -192,7 +197,8 @@ void Esp32Pin::selectIoMuxFunc( uint8_t func ) // Select IO_MUX function
     if( m_iomuxFuncs[func].label == "GPIO" ) m_iomuxFuncs[func].label = m_pinLabel;
 
 
-    Simulator::self()->addToUpdateList( this ); /// FIXME
+    // Label text and color are updated in updateStep(), on the GUI side.
+    Simulator::self()->addToUpdateList( this );
 
     if( m_iomuxFuncs[func].pinPointer )
     {
@@ -201,11 +207,6 @@ void Esp32Pin::selectIoMuxFunc( uint8_t func ) // Select IO_MUX function
 
         QemuModule* mod = m_iomuxFuncs[func].module;
         if( mod ) mod->connected( true );
-    }
-    if( m_iomuxFuncs[func].pinPointer || m_iomuxFuncs[func].label == m_pinLabel ){
-        Pin::setLabelColor( QColor( 255, 255, 100 ) );
-    }else{
-        Pin::setLabelColor( QColor( 100, 100, 100 ) );
     }
     m_iomuxIndex = func;
     //qDebug() << this->pinId() << "Selected func"<< func << m_iomuxFuncs[func].label;
