@@ -18,6 +18,7 @@
 #include "esp32spi.h"
 #include "esp32usart.h"
 #include "esp32led.h"
+#include "esp32twai.h"
 #include "esp32adc.h"
 #include "esp32pin.h"
 #include "utils.h"
@@ -76,6 +77,9 @@ Esp32::Esp32( QString type, QString id, QString device )
 
     m_leds = new Esp32Led( this, id+"Leds", 0, &m_apbFreq, 0x00059000, 0x00059FFF );
     m_leds->setDummy( dummyP );
+
+    m_twai = new Esp32Twai( this, id+"-TWAI", true, 45, &m_apbFreq, 0x0006B000, 0x0006BFFF );
+    m_twai->setDummy( dummyP );
 
     m_adc = new EspAdc( this, id+"-SENS", 0, &m_apbFreq, 0x00048800, 0x00048BFF );
 
@@ -336,7 +340,7 @@ void Esp32::createMatrix()
     m_gpio->m_matrixIn[91]  = { nullptr, nullptr, "---" }; // (not assigned)
     m_gpio->m_matrixIn[92]  = { nullptr, nullptr, "---" }; // (not assigned)
     m_gpio->m_matrixIn[93]  = { nullptr, nullptr, "---" }; // (not assigned)
-    m_gpio->m_matrixIn[94]  = { nullptr, nullptr, "TWAI_RX" }; // TWAI_RX
+    m_gpio->m_matrixIn[94]  = { m_twai, m_twai->getRxPinPtr(), "TWAI_RX" }; // TWAI_RX
 
     m_gpio->m_matrixIn[95]  = { m_i2cs[1], m_i2cs[1]->getSclPinPtr(), "Scl1"}; // I2CEXT1_SCL
     m_gpio->m_matrixIn[96]  = { m_i2cs[1], m_i2cs[1]->getSdaPinPtr(), "Sda1"}; // I2CEXT1_SDA
@@ -647,7 +651,7 @@ void Esp32::createMatrix()
     m_gpio->m_matrixOut[120] = { nullptr, nullptr, "---" }; // (not assigned)
     m_gpio->m_matrixOut[121] = { nullptr, nullptr, "---" }; // (not assigned)
     m_gpio->m_matrixOut[122] = { nullptr, nullptr, "---" }; // (not assigned)
-    m_gpio->m_matrixOut[123] = { nullptr, nullptr, "CAN_TX" }; // CAN_TX
+    m_gpio->m_matrixOut[123] = { m_twai, m_twai->getTxPinPtr(), "CAN_TX" }; // CAN_TX
     m_gpio->m_matrixOut[124] = { nullptr, nullptr, "CAN_BUS_OFF_ON" }; // CAN_BUS_OFF_ON
     m_gpio->m_matrixOut[125] = { nullptr, nullptr, "CAN_CLKOUT" }; // CAN_CLKOUT
     m_gpio->m_matrixOut[126] = { nullptr, nullptr, "---" }; // (not assigned)

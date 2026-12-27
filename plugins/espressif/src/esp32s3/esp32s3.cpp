@@ -16,6 +16,7 @@
 #include "esp32s3adc.h"
 #include "esp32twi.h"
 #include "esp32usart.h"
+#include "esp32twai.h"
 #include "itemlibrary.h"
 #include "utils.h"
 #include "espressifassets.h"
@@ -57,6 +58,9 @@ Esp32S3::Esp32S3( QString type, QString id, QString device )
 
     Esp32Pin* dummyPin = m_gpio->m_dummyPin;
     m_leds->setDummy( dummyPin );
+
+    m_twai = new Esp32Twai( this, id+"-TWAI", false, 37, &m_apbFreq, 0x0002B000, 0x0002BFFF );
+    m_twai->setDummy( dummyPin );
 
     m_i2cN = 2;
     m_i2cs.resize( m_i2cN );
@@ -191,6 +195,9 @@ void Esp32S3::createMatrix()
     }
 
     // ESP32-S3 GPIO-matrix signal indices from gpio_sig_map.h.
+    m_gpio->m_matrixIn[116]  = { m_twai, m_twai->getRxPinPtr(), "TWAI_RX" };
+    m_gpio->m_matrixOut[116] = { m_twai, m_twai->getTxPinPtr(), "TWAI_TX" };
+
     const int uartRxSignals[] = { 12, 15, 18 };
     const int uartTxSignals[] = { 12, 15, 18 };
     for( int i=0; i<m_usartN; ++i )
