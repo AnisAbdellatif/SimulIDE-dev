@@ -31,6 +31,7 @@ void Esp32Usart::reset()
     m_txFifo.clear();
     m_rxFifo.clear();
 
+    m_txPin = nullptr;
     m_divider = 0;
     setBaudRate( 115200 );
 
@@ -39,8 +40,14 @@ void Esp32Usart::reset()
 
 void Esp32Usart::connected( bool c )
 {
+    if( c ) m_receiver->enable( false ); // Restart it: Rx pin could have changed since it was enabled
     enable( c );
-    if( c ) m_sender->getPin()->setPinMode( output );
+
+    IoPin* txPin = m_sender->getPin();
+    if( c ) txPin->setPinMode( output );
+    if( m_txPin == txPin ) return;
+    m_txPin = txPin;
+    if( c ) txPin->setOutState( true );  // Idle state in the new Tx pin
 }
 
 void Esp32Usart::writeRegister()

@@ -248,6 +248,11 @@ void Esp32Pin::writeIoMuxReg( uint16_t value )
 
     uint8_t func = (value >> 12) & 7;
     if( m_iomuxIndex == func ) return;
+
+    // Some pads have GPIO in more than one function: keep the signal selected by the GPIO matrix
+    QString label = m_iomuxFuncs[func].label;
+    if( m_iomuxIndex == m_matrixFuncIndex && (label == "GPIO" || label == m_pinLabel) ) return;
+
     selectIoMuxFunc( func );
 }
 

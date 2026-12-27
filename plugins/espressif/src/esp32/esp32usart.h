@@ -45,6 +45,8 @@ class Esp32Usart : public QemuUsart
         //uint8_t m_irqLevel;
         uint8_t m_interrupt;
 
+        IoPin* m_txPin = nullptr;
+
         //uint32_t m_intRaw;
         //uint32_t m_intEn;
         //uint32_t m_intSt;
