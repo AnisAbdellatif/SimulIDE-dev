@@ -80,6 +80,7 @@
 #include "mcu.h"
 #include "memory.h"
 #include "mosfet.h"
+#include "mpu6050.h"
 #include "mux.h"
 #include "mux_analog.h"
 #include "op_amp.h"
@@ -254,6 +255,7 @@ void ItemLibrary::loadItems()
     addItem( new LibraryItem( QObject::tr("Sensors"), "Micro", "1to2.png","Sensors", nullptr ) );
     addItem( Mcu::libraryItem() );
     addItem( SR04::libraryItem() );
+    addItem( MPU6050::libraryItem() );
     addItem( Dht22::libraryItem() );
     addItem( DS1621::libraryItem() );
     addItem( Ds18b20::libraryItem() );
