@@ -96,8 +96,25 @@ int main( int argc, char *argv[] )
             window.hideGui();
             noGui = true;
         }
+        else if( arg == "-timeout" || arg == "-report" ) // Options for -test, must be before it
+        {
+            i++;
+            if( i >= argc ){
+                qDebug() <<"ERROR: missing argument for"<< arg;
+                break;
+            }
+            QString value = QString::fromLocal8Bit( argv[i] );
+            if( arg == "-report" ) BatchTest::setReport( value );
+            else{
+                bool ok;
+                int seconds = value.toInt( &ok );
+                if( !ok || seconds < 1 ) qDebug() <<"ERROR: wrong timeout"<< value;
+                else                     BatchTest::setTimeout( seconds );
+            }
+        }
         else if( arg == "-test" )
         {
+            BatchTest::setExitWhenDone( noGui );
             i++;
             if( i >= argc ){
                 qDebug() <<"ERROR: missing argument for"<< arg;
