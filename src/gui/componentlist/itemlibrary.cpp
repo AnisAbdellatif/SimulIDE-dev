@@ -16,6 +16,7 @@
 #include "bcdtodec.h"
 #include "bincounter.h"
 #include "bjt.h"
+#include "bme280.h"
 #include "buffer.h"
 #include "bus.h"
 #include "capacitor.h"
@@ -257,6 +258,7 @@ void ItemLibrary::loadItems()
     addItem( Dht22::libraryItem() );
     addItem( DS1621::libraryItem() );
     addItem( Ds18b20::libraryItem() );
+    addItem( BME280::libraryItem() );
 
     addItem( new LibraryItem( QObject::tr("Peripherals"), "Micro", "perif.png","Peripherals", nullptr ) );
     addItem( SdCard::libraryItem() );
