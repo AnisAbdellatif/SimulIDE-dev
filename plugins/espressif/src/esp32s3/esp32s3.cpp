@@ -16,6 +16,7 @@
 #include "esp32s3adc.h"
 #include "esp32twi.h"
 #include "esp32usart.h"
+#include "esp32i2s.h"
 #include "itemlibrary.h"
 #include "utils.h"
 #include "espressifassets.h"
@@ -57,6 +58,11 @@ Esp32S3::Esp32S3( QString type, QString id, QString device )
 
     Esp32Pin* dummyPin = m_gpio->m_dummyPin;
     m_leds->setDummy( dummyPin );
+
+    m_i2ss[0] = new Esp32I2s( this, id+"-I2S0", 0x0000F000, 0x0000FFFF );
+    m_i2ss[0]->setDummy( dummyPin );
+    m_i2ss[1] = new Esp32I2s( this, id+"-I2S1", 0x0002D000, 0x0002DFFF );
+    m_i2ss[1]->setDummy( dummyPin );
 
     m_i2cN = 2;
     m_i2cs.resize( m_i2cN );
@@ -191,6 +197,20 @@ void Esp32S3::createMatrix()
     }
 
     // ESP32-S3 GPIO-matrix signal indices from gpio_sig_map.h.
+    for( int i=0; i<2; ++i )
+    {
+        Esp32I2s* i2s = m_i2ss[i];
+        QString n = QString::number( i );
+        int bck  = i ? 28 : 22;     // I2S1_MCLK is 21, I2S0_MCLK is 23
+        int ws   = i ? 29 : 24;
+        m_gpio->m_matrixOut[bck] = { i2s, i2s->getTxBckPinPtr(), "Bck"+n };
+        m_gpio->m_matrixOut[ws]   = { i2s, i2s->getTxWsPinPtr() , "Ws"+n };
+        m_gpio->m_matrixOut[ws+1] = { i2s, i2s->getDoutPinPtr() , "Dou"+n };
+        m_gpio->m_matrixIn[ws+1]  = { i2s, i2s->getDinPinPtr()  , "Din"+n };
+        m_gpio->m_matrixOut[ws+2] = { i2s, i2s->getRxBckPinPtr(), "Bck"+n };
+        m_gpio->m_matrixOut[ws+3] = { i2s, i2s->getRxWsPinPtr() , "Ws"+n };
+    }
+
     const int uartRxSignals[] = { 12, 15, 18 };
     const int uartTxSignals[] = { 12, 15, 18 };
     for( int i=0; i<m_usartN; ++i )

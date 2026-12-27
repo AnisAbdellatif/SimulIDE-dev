@@ -18,6 +18,7 @@
 #include "esp32spi.h"
 #include "esp32usart.h"
 #include "esp32led.h"
+#include "esp32i2s.h"
 #include "esp32adc.h"
 #include "esp32pin.h"
 #include "utils.h"
@@ -76,6 +77,11 @@ Esp32::Esp32( QString type, QString id, QString device )
 
     m_leds = new Esp32Led( this, id+"Leds", 0, &m_apbFreq, 0x00059000, 0x00059FFF );
     m_leds->setDummy( dummyP );
+
+    m_i2ss[0] = new Esp32I2s( this, id+"-I2S0", 0x0004F000, 0x0004FFFF );
+    m_i2ss[0]->setDummy( dummyP );
+    m_i2ss[1] = new Esp32I2s( this, id+"-I2S1", 0x0006D000, 0x0006DFFF );
+    m_i2ss[1]->setDummy( dummyP );
 
     m_adc = new EspAdc( this, id+"-SENS", 0, &m_apbFreq, 0x00048800, 0x00048BFF );
 
@@ -401,7 +407,7 @@ void Esp32::createMatrix()
     m_gpio->m_matrixIn[152] = { nullptr, nullptr, "I2S0I_D12"}; // I2S0I_DATA_IN12
     m_gpio->m_matrixIn[153] = { nullptr, nullptr, "I2S0I_D13"}; // I2S0I_DATA_IN13
     m_gpio->m_matrixIn[154] = { nullptr, nullptr, "I2S0I_D14"}; // I2S0I_DATA_IN14
-    m_gpio->m_matrixIn[155] = { nullptr, nullptr, "I2S0I_D15"}; // I2S0I_DATA_IN15
+    m_gpio->m_matrixIn[155] = { m_i2ss[0], m_i2ss[0]->getDinPinPtr(), "I2S0I_D15"}; // I2S0I_DATA_IN15
     m_gpio->m_matrixIn[156] = { nullptr, nullptr, "---" }; // (not assigned)
     m_gpio->m_matrixIn[157] = { nullptr, nullptr, "---" }; // (not assigned)
     m_gpio->m_matrixIn[158] = { nullptr, nullptr, "---" }; // (not assigned)
@@ -427,7 +433,7 @@ void Esp32::createMatrix()
     m_gpio->m_matrixIn[178] = { nullptr, nullptr, "I2S1I_D12"}; // I2S1I_DATA_IN12
     m_gpio->m_matrixIn[179] = { nullptr, nullptr, "I2S1I_D13"}; // I2S1I_DATA_IN13
     m_gpio->m_matrixIn[180] = { nullptr, nullptr, "I2S1I_D14"}; // I2S1I_DATA_IN14
-    m_gpio->m_matrixIn[181] = { nullptr, nullptr, "I2S1I_D15"}; // I2S1I_DATA_IN15
+    m_gpio->m_matrixIn[181] = { m_i2ss[1], m_i2ss[1]->getDinPinPtr(), "I2S1I_D15"}; // I2S1I_DATA_IN15
     m_gpio->m_matrixIn[182] = { nullptr, nullptr, "---" }; // (not assigned)
     m_gpio->m_matrixIn[183] = { nullptr, nullptr, "---" }; // (not assigned)
     m_gpio->m_matrixIn[184] = { nullptr, nullptr, "---" }; // (not assigned)
@@ -538,12 +544,12 @@ void Esp32::createMatrix()
     m_gpio->m_matrixOut[20] = { nullptr, nullptr, "---" }; // (not assigned)
     m_gpio->m_matrixOut[21] = { nullptr, nullptr, "---" }; // (not assigned)
     m_gpio->m_matrixOut[22] = { nullptr, nullptr, "---" }; // (not assigned)
-    m_gpio->m_matrixOut[23] = { nullptr, nullptr, "I2S0O_BCK" }; // I2S0O_BCK
-    m_gpio->m_matrixOut[24] = { nullptr, nullptr, "I2S1O_BCK" }; // I2S1O_BCK
-    m_gpio->m_matrixOut[25] = { nullptr, nullptr, "I2S0O_WS" }; // I2S0O_WS
-    m_gpio->m_matrixOut[26] = { nullptr, nullptr, "I2S1O_WS" }; // I2S1O_WS
-    m_gpio->m_matrixOut[27] = { nullptr, nullptr, "I2S0I_BCK" }; // I2S0I_BCK
-    m_gpio->m_matrixOut[28] = { nullptr, nullptr, "I2S0I_WS" }; // I2S0I_WS
+    m_gpio->m_matrixOut[23] = { m_i2ss[0], m_i2ss[0]->getTxBckPinPtr(), "I2S0O_BCK" }; // I2S0O_BCK
+    m_gpio->m_matrixOut[24] = { m_i2ss[1], m_i2ss[1]->getTxBckPinPtr(), "I2S1O_BCK" }; // I2S1O_BCK
+    m_gpio->m_matrixOut[25] = { m_i2ss[0], m_i2ss[0]->getTxWsPinPtr(), "I2S0O_WS" }; // I2S0O_WS
+    m_gpio->m_matrixOut[26] = { m_i2ss[1], m_i2ss[1]->getTxWsPinPtr(), "I2S1O_WS" }; // I2S1O_WS
+    m_gpio->m_matrixOut[27] = { m_i2ss[0], m_i2ss[0]->getRxBckPinPtr(), "I2S0I_BCK" }; // I2S0I_BCK
+    m_gpio->m_matrixOut[28] = { m_i2ss[0], m_i2ss[0]->getRxWsPinPtr(), "I2S0I_WS" }; // I2S0I_WS
 
     m_gpio->m_matrixOut[29] = { m_i2cs[0], m_i2cs[0]->getSclPinPtr() , "Scl0"}; // I2CEXT0_SCL
     m_gpio->m_matrixOut[30] = { m_i2cs[0], m_i2cs[0]->getSdaPinPtr() , "Sda0"}; // I2CEXT0_SDA
@@ -687,9 +693,9 @@ void Esp32::createMatrix()
     m_gpio->m_matrixOut[160] = { nullptr, nullptr, "I2S0O_D20" }; // I2S0O_DATA_OUT20
     m_gpio->m_matrixOut[161] = { nullptr, nullptr, "I2S0O_D21" }; // I2S0O_DATA_OUT21
     m_gpio->m_matrixOut[162] = { nullptr, nullptr, "I2S0O_D22" }; // I2S0O_DATA_OUT22
-    m_gpio->m_matrixOut[163] = { nullptr, nullptr, "I2S0O_D23" }; // I2S0O_DATA_OUT23
-    m_gpio->m_matrixOut[164] = { nullptr, nullptr, "I2S1I_BCK" }; // I2S1I_BCK_OUT
-    m_gpio->m_matrixOut[165] = { nullptr, nullptr, "I2S1I_WS" }; // I2S1I_WS_OUT
+    m_gpio->m_matrixOut[163] = { m_i2ss[0], m_i2ss[0]->getDoutPinPtr(), "I2S0O_D23" }; // I2S0O_DATA_OUT23
+    m_gpio->m_matrixOut[164] = { m_i2ss[1], m_i2ss[1]->getRxBckPinPtr(), "I2S1I_BCK" }; // I2S1I_BCK_OUT
+    m_gpio->m_matrixOut[165] = { m_i2ss[1], m_i2ss[1]->getRxWsPinPtr(), "I2S1I_WS" }; // I2S1I_WS_OUT
     m_gpio->m_matrixOut[166] = { nullptr, nullptr, "I2S1O_D0" }; // I2S1O_DATA_OUT0
     m_gpio->m_matrixOut[167] = { nullptr, nullptr, "I2S1O_D1" }; // I2S1O_DATA_OUT1
     m_gpio->m_matrixOut[168] = { nullptr, nullptr, "I2S1O_D2" }; // I2S1O_DATA_OUT2
@@ -713,7 +719,7 @@ void Esp32::createMatrix()
     m_gpio->m_matrixOut[186] = { nullptr, nullptr, "I2S1O_D20" }; // I2S1O_DATA_OUT20
     m_gpio->m_matrixOut[187] = { nullptr, nullptr, "I2S1O_D21" }; // I2S1O_DATA_OUT21
     m_gpio->m_matrixOut[188] = { nullptr, nullptr, "I2S1O_D22" }; // I2S1O_DATA_OUT22
-    m_gpio->m_matrixOut[189] = { nullptr, nullptr, "I2S1O_D23" }; // I2S1O_DATA_OUT23
+    m_gpio->m_matrixOut[189] = { m_i2ss[1], m_i2ss[1]->getDoutPinPtr(), "I2S1O_D23" }; // I2S1O_DATA_OUT23
     m_gpio->m_matrixOut[190] = { nullptr, nullptr, "---" }; // (not assigned)
     m_gpio->m_matrixOut[191] = { nullptr, nullptr, "---" }; // (not assigned)
     m_gpio->m_matrixOut[192] = { nullptr, nullptr, "---" }; // (not assigned)

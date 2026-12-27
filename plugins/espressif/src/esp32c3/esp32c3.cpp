@@ -14,6 +14,7 @@
 #include "esp32c3spi.h"
 #include "esp32c3led.h"
 #include "esp32c3adc.h"
+#include "esp32i2s.h"
 #include "esp32twi.h"
 #include "esp32usart.h"
 #include "itemlibrary.h"
@@ -72,6 +73,9 @@ Esp32C3::Esp32C3( QString type, QString id, QString device )
     m_leds = new Esp32C3Led( this, id+"-LEDC", &m_apbFreq,
                              0x00019000, 0x000190FF );
     m_leds->setDummy( dummyP );
+
+    m_i2s = new Esp32I2s( this, id+"-I2S", 0x0002D000, 0x0002DFFF );
+    m_i2s->setDummy( dummyP );
 
     // APB_SARADC at 0x60040000 (IO offset 0x40000). Must be created before the
     // dummy module below, which covers the whole IO window.
@@ -213,6 +217,14 @@ void Esp32C3::createMatrix()
     for( int channel=0; channel<6; ++channel )
         m_gpio->m_matrixOut[45+channel] = { m_leds, m_leds->getPinPtr( channel ),
                                            "L"+QString::number(channel) };
+
+    // ESP32-C3 I2S signals
+    m_gpio->m_matrixOut[13] = { m_i2s, m_i2s->getTxBckPinPtr(), "Bck" };
+    m_gpio->m_matrixOut[14] = { m_i2s, m_i2s->getTxWsPinPtr() , "Ws" };
+    m_gpio->m_matrixOut[15] = { m_i2s, m_i2s->getDoutPinPtr() , "Dout" };
+    m_gpio->m_matrixIn[15]  = { m_i2s, m_i2s->getDinPinPtr()  , "Din" };
+    m_gpio->m_matrixOut[16] = { m_i2s, m_i2s->getRxBckPinPtr(), "Bck" };
+    m_gpio->m_matrixOut[17] = { m_i2s, m_i2s->getRxWsPinPtr() , "Ws" };
 
     //for( int func : { 6, 9 } )
     //{
