@@ -16,6 +16,7 @@
 #include "esp32s3adc.h"
 #include "esp32twi.h"
 #include "esp32usart.h"
+#include "esp32mcpwm.h"
 #include "itemlibrary.h"
 #include "utils.h"
 #include "espressifassets.h"
@@ -57,6 +58,10 @@ Esp32S3::Esp32S3( QString type, QString id, QString device )
 
     Esp32Pin* dummyPin = m_gpio->m_dummyPin;
     m_leds->setDummy( dummyPin );
+
+    m_mcpwms[0] = new Esp32Mcpwm( this, id+"-PWM0", 31, 0x0001E000, 0x0001EFFF );
+    m_mcpwms[1] = new Esp32Mcpwm( this, id+"-PWM1", 32, 0x0002C000, 0x0002CFFF );
+    for( Esp32Mcpwm* mcpwm : m_mcpwms ) mcpwm->setDummy( dummyPin );
 
     m_i2cN = 2;
     m_i2cs.resize( m_i2cN );
@@ -191,6 +196,11 @@ void Esp32S3::createMatrix()
     }
 
     // ESP32-S3 GPIO-matrix signal indices from gpio_sig_map.h.
+    for( int i=0; i<2; ++i )
+        for( int j=0; j<6; ++j )
+            m_gpio->m_matrixOut[160+6*i+j] =
+                { m_mcpwms[i], m_mcpwms[i]->getPinPtr( j ), QString("PWM%1_%2%3").arg(i).arg(j/2).arg(j%2 ? "B" : "A") };
+
     const int uartRxSignals[] = { 12, 15, 18 };
     const int uartTxSignals[] = { 12, 15, 18 };
     for( int i=0; i<m_usartN; ++i )

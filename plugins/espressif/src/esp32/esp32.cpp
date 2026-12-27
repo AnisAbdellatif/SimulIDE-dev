@@ -18,6 +18,7 @@
 #include "esp32spi.h"
 #include "esp32usart.h"
 #include "esp32led.h"
+#include "esp32mcpwm.h"
 #include "esp32adc.h"
 #include "esp32pin.h"
 #include "utils.h"
@@ -76,6 +77,10 @@ Esp32::Esp32( QString type, QString id, QString device )
 
     m_leds = new Esp32Led( this, id+"Leds", 0, &m_apbFreq, 0x00059000, 0x00059FFF );
     m_leds->setDummy( dummyP );
+
+    m_mcpwms[0] = new Esp32Mcpwm( this, id+"-PWM0", 39, 0x0005E000, 0x0005EFFF );
+    m_mcpwms[1] = new Esp32Mcpwm( this, id+"-PWM1", 40, 0x0006C000, 0x0006CFFF );
+    for( Esp32Mcpwm* mcpwm : m_mcpwms ) mcpwm->setDummy( dummyP );
 
     m_adc = new EspAdc( this, id+"-SENS", 0, &m_apbFreq, 0x00048800, 0x00048BFF );
 
@@ -549,12 +554,12 @@ void Esp32::createMatrix()
     m_gpio->m_matrixOut[30] = { m_i2cs[0], m_i2cs[0]->getSdaPinPtr() , "Sda0"}; // I2CEXT0_SDA
 
     m_gpio->m_matrixOut[31] = { nullptr, nullptr, "SDIO_TOHOST_INT" }; // SDIO_TOHOST_INT
-    m_gpio->m_matrixOut[32] = { nullptr, nullptr, "PWM0_OUT0A" }; // PWM0_OUT0A
-    m_gpio->m_matrixOut[33] = { nullptr, nullptr, "PWM0_OUT0B" }; // PWM0_OUT0B
-    m_gpio->m_matrixOut[34] = { nullptr, nullptr, "PWM0_OUT1A" }; // PWM0_OUT1A
-    m_gpio->m_matrixOut[35] = { nullptr, nullptr, "PWM0_OUT1B" }; // PWM0_OUT1B
-    m_gpio->m_matrixOut[36] = { nullptr, nullptr, "PWM0_OUT2A" }; // PWM0_OUT2A
-    m_gpio->m_matrixOut[37] = { nullptr, nullptr, "PWM0_OUT2B" }; // PWM0_OUT2B
+    m_gpio->m_matrixOut[32] = { m_mcpwms[0], m_mcpwms[0]->getPinPtr( 0 ), "PWM0_OUT0A" }; // PWM0_OUT0A
+    m_gpio->m_matrixOut[33] = { m_mcpwms[0], m_mcpwms[0]->getPinPtr( 1 ), "PWM0_OUT0B" }; // PWM0_OUT0B
+    m_gpio->m_matrixOut[34] = { m_mcpwms[0], m_mcpwms[0]->getPinPtr( 2 ), "PWM0_OUT1A" }; // PWM0_OUT1A
+    m_gpio->m_matrixOut[35] = { m_mcpwms[0], m_mcpwms[0]->getPinPtr( 3 ), "PWM0_OUT1B" }; // PWM0_OUT1B
+    m_gpio->m_matrixOut[36] = { m_mcpwms[0], m_mcpwms[0]->getPinPtr( 4 ), "PWM0_OUT2A" }; // PWM0_OUT2A
+    m_gpio->m_matrixOut[37] = { m_mcpwms[0], m_mcpwms[0]->getPinPtr( 5 ), "PWM0_OUT2B" }; // PWM0_OUT2B
     m_gpio->m_matrixOut[38] = { nullptr, nullptr, "---" }; // (not assigned)
     m_gpio->m_matrixOut[39] = { nullptr, nullptr, "---" }; // (not assigned)
     m_gpio->m_matrixOut[40] = { nullptr, nullptr, "---" }; // (not assigned)
@@ -632,12 +637,12 @@ void Esp32::createMatrix()
     m_gpio->m_matrixOut[105] = { nullptr, nullptr, "GPIO_SD5" }; // GPIO_SD5_OUT
     m_gpio->m_matrixOut[106] = { nullptr, nullptr, "GPIO_SD6" }; // GPIO_SD6_OUT
     m_gpio->m_matrixOut[107] = { nullptr, nullptr, "GPIO_SD7" }; // GPIO_SD7_OUT
-    m_gpio->m_matrixOut[108] = { nullptr, nullptr, "PWM1_0A" }; // PWM1_OUT0A
-    m_gpio->m_matrixOut[109] = { nullptr, nullptr, "PWM1_0B" }; // PWM1_OUT0B
-    m_gpio->m_matrixOut[110] = { nullptr, nullptr, "PWM1_1A" }; // PWM1_OUT1A
-    m_gpio->m_matrixOut[111] = { nullptr, nullptr, "PWM1_1B" }; // PWM1_OUT1B
-    m_gpio->m_matrixOut[112] = { nullptr, nullptr, "PWM1_2A" }; // PWM1_OUT2A
-    m_gpio->m_matrixOut[113] = { nullptr, nullptr, "PWM1_2B" }; // PWM1_OUT2B
+    m_gpio->m_matrixOut[108] = { m_mcpwms[1], m_mcpwms[1]->getPinPtr( 0 ), "PWM1_0A" }; // PWM1_OUT0A
+    m_gpio->m_matrixOut[109] = { m_mcpwms[1], m_mcpwms[1]->getPinPtr( 1 ), "PWM1_0B" }; // PWM1_OUT0B
+    m_gpio->m_matrixOut[110] = { m_mcpwms[1], m_mcpwms[1]->getPinPtr( 2 ), "PWM1_1A" }; // PWM1_OUT1A
+    m_gpio->m_matrixOut[111] = { m_mcpwms[1], m_mcpwms[1]->getPinPtr( 3 ), "PWM1_1B" }; // PWM1_OUT1B
+    m_gpio->m_matrixOut[112] = { m_mcpwms[1], m_mcpwms[1]->getPinPtr( 4 ), "PWM1_2A" }; // PWM1_OUT2A
+    m_gpio->m_matrixOut[113] = { m_mcpwms[1], m_mcpwms[1]->getPinPtr( 5 ), "PWM1_2B" }; // PWM1_OUT2B
     m_gpio->m_matrixOut[114] = { nullptr, nullptr, "---" }; // (not assigned)
     m_gpio->m_matrixOut[115] = { nullptr, nullptr, "---" }; // (not assigned)
     m_gpio->m_matrixOut[116] = { nullptr, nullptr, "---" }; // (not assigned)
